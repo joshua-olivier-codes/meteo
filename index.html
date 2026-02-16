@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <!-- Basic HTML structure with metadata and links to stylesheets, fonts & favicons -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MÉTÉO</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Barlow+Condensed:wght@300;400;600;700&family=Barlow:wght@300;400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="android-chrome-192x192.png" />
+    <link rel="icon" type="image/png" sizes="512x512" href="android-chrome-512x512.png" />
+    <link rel="manifest" href="site.webmanifest" />
+  </head>
+  </head>
+  <body>
+    <!-- Main page container -->
+    <div class="page">
+      <div class="masthead">
+        <div class="masthead-left">
+          Bulletin Météorologique<br /><span id="last-updated">—</span>
+        </div>
+        <div class="masthead-title">Mé<em>téo</em></div>
+        <div class="masthead-right">
+          Meteo API<br /><span id="clock-display">--:--:--</span>
+        </div>
+      </div>
+      <hr class="rule" />
+
+      <!-- Search -->
+      <div class="suggest-wrap">
+        <div class="search-strip">
+          <input
+            id="q"
+            type="text"
+            placeholder="Entrez une ville…"
+            autocomplete="off"
+          />
+          <button class="search-btn" id="go">Chercher</button>
+        </div>
+        <div class="suggest-list" id="slist"></div>
+      </div>
+
+      <!-- Error -->
+      <div class="error-bar" id="errBar">
+        <span id="errMsg">—</span>
+        <button class="error-close" id="errClose">Fermer</button>
+      </div>
+
+      <!-- Loading -->
+      <div id="loading">
+        <div class="loading-word" id="loadingWord">Chargement</div>
+        <div class="loading-sub">Récupération des données en cours…</div>
+      </div>
+
+      <!--  Empty state with quick search buttons for popular cities -->
+      <div id="empty-state">
+        <div class="empty-headline">Quel temps<br />fait-il ?</div>
+        <div class="empty-sub">Entrez le nom d'une ville pour commencer</div>
+        <div class="quick-row">
+          <button class="quick-btn" data-c="Paris">Paris</button>
+          <button class="quick-btn" data-c="Tokyo">Tokyo</button>
+          <button class="quick-btn" data-c="New York">New York</button>
+          <button class="quick-btn" data-c="London">Londres</button>
+          <button class="quick-btn" data-c="Sydney">Sydney</button>
+          <button class="quick-btn" data-c="Montréal">Montréal</button>
+          <button class="quick-btn" data-c="Dubai">Dubaï</button>
+          <button class="quick-btn" data-c="Rio de Janeiro">Rio</button>
+        </div>
+      </div>
+
+      <!-- Dashboard -->
+      <div id="dashboard" class="hidden">
+        <div class="hero">
+          <div class="hero-left">
+            <div class="hero-eyebrow">Conditions actuelles</div>
+            <div class="hero-city" id="hCity">—</div>
+            <div class="hero-country" id="hCtry">—</div>
+            <div class="hero-temp-line">
+              <div class="hero-temp" id="hTemp">—</div>
+              <div class="hero-deg" id="hDeg">°C</div>
+            </div>
+
+            <!-- Unit toggle buttons for switching between Celsius and Fahrenheit -->
+            <div class="unit-pills">
+              <button class="unit-pill on" id="btnC">Celsius</button>
+              <button class="unit-pill" id="btnF">Fahrenheit</button>
+            </div>
+          </div>
+
+          <!-- Hero right section with weather icon, description, and stats for humidity, cloud cover, and UV index -->
+          <div class="hero-right">
+            <div>
+              <div class="hero-icon-wrap">
+                <div class="hero-wx-icon" id="hIcon">—</div>
+                <div>
+                  <div class="hero-desc" id="hDesc">—</div>
+                  <div class="hero-feels" id="hFeels">—</div>
+                </div>
+              </div>
+
+              <!-- Grid layout for displaying humidity, cloud cover, and UV index with corresponding bars -->
+              <div class="stat-grid">
+                <div class="stat-cell">
+                  <div class="stat-lbl">Humidité</div>
+                  <div class="stat-val" id="sHum">—</div>
+                  <div class="stat-bar-track">
+                    <div class="stat-bar-fill" id="bHum" style="width: 0"></div>
+                  </div>
+                </div>
+                
+                <!-- label and value for cloud cover with a bar visualization -->
+                <div class="stat-cell">
+                  <div class="stat-lbl">Nuages</div>
+                  <div class="stat-val" id="sCloud">—</div>
+                  <div class="stat-bar-track">
+                    <div
+                      class="stat-bar-fill"
+                      id="bCloud"
+                      style="width: 0"
+                    ></div>
+                  </div>
+                </div>
+
+                <!-- label and value for UV index with a bar visualization -->
+                <div class="stat-cell">
+                  <div class="stat-lbl">Indice UV</div>
+                  <div class="stat-val" id="sUV">—</div>
+                  <div class="stat-bar-track">
+                    <div class="stat-bar-fill" id="bUV" style="width: 0"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <hr class="rule" />
+        <!-- Columns for hourly and daily forecasts and atmospheric details -->
+        <div class="columns">
+          <div class="col">
+            <div class="col-title">Prévisions horaires — 12h</div>
+            <div id="hourlyList"></div>
+          </div>
+          <div class="col">
+            <div class="col-title">Prévisions 7 jours</div>
+            <div id="dailyList"></div>
+          </div>
+          <div class="col">
+            <div class="col-title">Détails atmosphériques</div>
+            <div class="detail-pair">
+              <div class="d-lbl">Vent</div>
+              <div class="d-val" id="dWind">—</div>
+            </div>
+            <div class="detail-pair">
+              <div class="d-lbl">Direction</div>
+              <div class="d-val" id="dWDir">—</div>
+            </div>
+            <div class="detail-pair">
+              <div class="d-lbl">Pression</div>
+              <div class="d-val" id="dPress">—</div>
+            </div>
+            <div class="detail-pair">
+              <div class="d-lbl">Visibilité</div>
+              <div class="d-val" id="dVis">—</div>
+            </div>
+            <div class="detail-pair">
+              <div class="d-lbl">Ressenti</div>
+              <div class="d-val" id="dFeels">—</div>
+            </div>
+            <div class="detail-pair">
+              <div class="d-lbl">Point de rosée</div>
+              <div class="d-val" id="dDew">—</div>
+            </div>
+            <div class="detail-pair">
+              <div class="d-lbl">Lever du soleil</div>
+              <div class="d-val" id="dSR">—</div>
+            </div>
+            <div class="detail-pair">
+              <div class="d-lbl">Coucher</div>
+              <div class="d-val" id="dSS">—</div>
+            </div>
+            <div class="detail-pair">
+              <div class="d-lbl">Coordonnées</div>
+              <div class="d-val" id="dCoords" style="font-size: 0.8rem">—</div>
+            </div>
+          </div>
+        </div>
+
+        <hr class="rule" />
+
+        <!-- Bottom row with compass and sun arc -->
+        <div class="bottom-row">
+          <div class="bottom-cell">
+            <div class="btm-title">Rose des vents</div>
+            <div class="compass-wrap">
+              <div class="compass">
+                <div class="compass-ring"></div>
+                <span class="compass-lbl cn">N</span>
+                <span class="compass-lbl cs">S</span>
+                <span class="compass-lbl ce">E</span>
+                <span class="compass-lbl cw">O</span>
+                <div class="compass-needle" id="needle"></div>
+                <div class="compass-dot"></div>
+              </div>
+              <div>
+                <div class="wind-big" id="wSpeed">—</div>
+                <div class="wind-unit">km/h</div>
+                <div class="wind-dir-text" id="wDirText">—</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sun arc visualization showing sunrise, sunset, and daylight duration -->
+          <div class="bottom-cell">
+            <div class="btm-title">Ensoleillement</div>
+            <svg
+              class="sun-arc-svg"
+              viewBox="0 0 280 90"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <path
+                d="M14 80 Q140 -15 266 80"
+                stroke="#ede8df"
+                stroke-width="1.5"
+                stroke-dasharray="3 4"
+              />
+              <path
+                id="sunArcFill"
+                d="M14 80 Q140 -15 266 80"
+                stroke="#c8572a"
+                stroke-width="1.5"
+                stroke-dasharray="0,1000"
+                fill="none"
+                stroke-linecap="round"
+              />
+              <circle id="sunBall" cx="14" cy="80" r="5" fill="#c8572a" />
+            </svg>
+
+            <!-- Labels for sunrise, sunset, and daylight duration below the sun arc -->
+            <div class="sun-times-row">
+              <div>
+                <div class="sun-label">Lever</div>
+                <strong id="sunR">—</strong>
+              </div>
+              <div style="text-align: center">
+                <div class="sun-label">Durée du jour</div>
+                <strong id="sunDur">—</strong>
+              </div>
+              <div style="text-align: right">
+                <div class="sun-label">Coucher</div>
+                <strong id="sunS">—</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Horizontal rule and footer strip with last updated timestamp -->
+        <hr class="rule" />
+        <div class="footer-strip">
+          <span id="lastUpd">—</span>
+        </div>
+      </div>
+    </div>
+    <!-- Link to the JavaScript file that contains the application logic -->
+    <script src="js/app.js"></script>
+  </body>
+</html>
